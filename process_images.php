@@ -1,15 +1,10 @@
 <?php
 header('Content-Type: application/json');
 
-$db = new SQLite3('face_capture.db');
+require_once __DIR__ . '/db_sanity_check.php';
+performSanityCheck();
 
-$db->exec("CREATE TABLE IF NOT EXISTS face_data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    capture_date DATE NOT NULL,
-    image_paths TEXT NOT NULL
-)");
+$db = new SQLite3(__DIR__ . '/face_capture.db');
 
 function saveImage($imageData, $phone, $index) {
     $image = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $imageData));
@@ -36,10 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $name = isset($_POST['name']) ? trim($_POST['name']) : '';
     $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
+    $userUID = isset($_POST['userUID']) ? trim($_POST['userUID']) : '';
     $date = date('Y-m-d');
 
-    if (empty($name) || empty($phone)) {
-        echo json_encode(['success' => false, 'message' => 'Name and phone number are required.']);
+    if (empty($name) || empty($phone) || empty($userUID)) {
+        echo json_encode(['success' => false, 'message' => 'Name, phone number, and user UID are required.']);
         exit;
     }
 
@@ -66,9 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $stmt = $db->prepare("INSERT INTO face_data (name, phone, capture_date, image_paths) VALUES (:name, :phone, :date, :paths)");
+    $stmt = $db->prepare("INSERT INTO face_data (name, phone, user_uid, capture_date, image_paths) VALUES (:name, :phone, :user_uid, :date, :paths)");
     $stmt->bindValue(':name', $name, SQLITE3_TEXT);
     $stmt->bindValue(':phone', $phone, SQLITE3_TEXT);
+    $stmt->bindValue(':user_uid', $userUID, SQLITE3_TEXT);
     $stmt->bindValue(':date', $date, SQLITE3_TEXT);
     $stmt->bindValue(':paths', json_encode($imagePaths), SQLITE3_TEXT);
 

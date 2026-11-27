@@ -1,9 +1,16 @@
 let capturedImages = [];
+let userUID = '';
 
 async function setupCamera() {
     const video = document.getElementById('video');
-    const stream = await navigator.mediaDevices.getUserMedia({ 'video': true });
-    video.srcObject = stream;
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 'video': true });
+        video.srcObject = stream;
+        video.play();
+    } catch (error) {
+        console.error("Error accessing the camera:", error);
+        showMessage('Error accessing the camera. Please ensure you have given camera permissions.', 'error');
+    }
 }
 
 function captureImage() {
@@ -56,6 +63,19 @@ async function checkRegistrationAvailability() {
     }
 }
 
+function generateUID() {
+    return 'UID_' + Math.random().toString(36).substr(2, 16);
+}
+
+function getOrCreateUserUID() {
+    let uid = localStorage.getItem('talksIndiaUID');
+    if (!uid) {
+        uid = generateUID();
+        localStorage.setItem('talksIndiaUID', uid);
+    }
+    return uid;
+}
+
 async function submitData() {
     const name = document.getElementById('name').value.trim();
     const phone = document.getElementById('phone').value.trim();
@@ -67,6 +87,7 @@ async function submitData() {
     const data = new FormData();
     data.append('name', name);
     data.append('phone', phone);
+    data.append('userUID', userUID);
     capturedImages.forEach((img, index) => {
         data.append(`image${index}`, img);
     });
@@ -107,11 +128,17 @@ async function checkExistingUser() {
     const phone = document.getElementById('phone').value.trim();
     if (phone) {
         try {
-            const response = await fetch(`check_user.php?phone=${encodeURIComponent(phone)}`);
+            const response = await fetch(`check_user.php?phone=${encodeURIComponent(phone)}&userUID=${encodeURIComponent(userUID)}`);
             const result = await response.json();
             if (result.exists) {
                 document.getElementById('name').value = result.name;
                 document.getElementById('welcome-message').textContent = `Hello, ${result.name}! Welcome back to the Talks India registration program. Would you like to register for today?`;
+                
+                // Update local UID if server provided a new one
+                if (result.userUID && result.userUID !== userUID) {
+                    userUID = result.userUID;
+                    localStorage.setItem('talksIndiaUID', userUID);
+                }
             } else {
                 document.getElementById('welcome-message').textContent = '';
             }
@@ -124,6 +151,7 @@ async function checkExistingUser() {
 document.addEventListener('DOMContentLoaded', () => {
     setupCamera();
     checkRegistrationAvailability();
+    userUID = getOrCreateUserUID();
     document.getElementById('capture').addEventListener('click', captureImage);
     document.getElementById('submit').addEventListener('click', submitData);
     document.getElementById('phone').addEventListener('blur', checkExistingUser);
