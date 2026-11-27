@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalksIndia Registration QR Code Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        #qrcode {
+            margin-top: 2rem;
+        }
+        #qrcode img {
+            max-width: 100%;
+            height: auto;
+        }
+        .instructions {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>TalksIndia Registration QR Code</h1>
+        <div id="qrcode"></div>
+        <div class="instructions">
+            <p>Scan this QR code to access the TalksIndia registration page.</p>
+            <p>You can print this page and display it at various locations for easy access.</p>
+        </div>
+    </div>
+    <script>
+        function generateQRCode() {
+            const qr = qrcode(0, 'M');
+            qr.addData('https://talksindia.airis4d.com');
+            qr.make();
+            document.getElementById('qrcode').innerHTML = qr.createImgTag(10);
+        }
+        
+        document.addEventListener('DOMContentLoaded', generateQRCode);
+    </script>
+</body>
+</html>
